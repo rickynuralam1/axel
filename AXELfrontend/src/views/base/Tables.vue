@@ -2640,11 +2640,223 @@ autoTable(doc, {
   doc.text(`NIK : ${data.research_team.find(m => m.position === 'Ketua')?.nik || '-'}`, 130, ttdY + 36);
 }
  else if (type === 'kuitansi') {
-      doc.text('DOKUMEN KUITANSI', 20, y); y += 10
-      doc.setFontSize(12)
-      doc.text(`Total Dana Penelitian: Rp ${Number(data.funding_amount).toLocaleString('id-ID')}`, 20, y)
+  const ketua = data.research_team.find(m => m.position === 'Ketua');
+  const mahasiswa = data.research_team.filter(m => m.position !== 'Ketua');
+  const dana = `Rp ${Number(data.funding_amount || 0).toLocaleString('id-ID')}`;
+  const periode = `${formatDate(data.agreement_start_date)} - ${formatDate(data.agreement_end_date)}`;
+  const periode1 = `${formatDate(data.agreement_start_date)}`;
+  const periode2 = `${formatDate(data.agreement_end_date)}`;
+  const judul = data.project_title || '-';
 
-    }else if (type === 'pernyataan-keasilan') {
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const pageMargin = 25;
+  const indentX = pageMargin + 10;
+  const centerX = pageWidth / 2;
+  let y = 30;
+function formatLongDate(date = new Date()) {
+  const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const months = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+  ];
+
+  const day = days[date.getDay()];
+  const dayNumber = date.getDate();
+  const month = months[date.getMonth()];
+  const year = date.getFullYear();
+
+  return `Pada hari ini, ${day}, ${dayNumber} ${month} ${year}, kami yang bertanda tangan di bawah ini :`;
+}
+
+function formatLongDate2(date = new Date()) {
+  const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const months = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+  ];
+
+  const day = days[date.getDay()];
+  const dayNumber = date.getDate();
+  const month = months[date.getMonth()];
+  const year = date.getFullYear();
+
+  return `Pada hari ini, ${day}, ${dayNumber} ${month} ${year}, telah diterima hasil  publikasi penelitian sebagai berikut`;
+}
+
+  function checkPageBreak(increment) {
+    if (y + increment > pageHeight - 30) {
+      doc.addPage();
+      y = 30;
+    }
+  }
+
+  await getImageBase64('https://i0.wp.com/web.stie-mce.ac.id/wp-content/uploads/2015/03/P3M-1.png?ssl=1')
+    .then((imgData) => {
+      doc.addImage(imgData, 'PNG', pageMargin, y - 10, 22, 22);
+    });
+
+  doc.setFontSize(11);
+  doc.setFont('times', 'bold');
+  doc.text('LEMBAGA PENELITIAN DAN PENGABDIAN MASYARAKAT', centerX, y, { align: 'center' }); y += 6;
+  doc.text('STIE MALANGKUCECWARA MALANG', centerX, y, { align: 'center' }); y += 6;
+
+  doc.setFont('times', 'normal');
+  doc.text('Jl. Terusan Candi Kalasan Malang Tlp.491813 PSW 116 Fax 495619', centerX, y, { align: 'center' }); y += 6;
+  doc.text('Web:http://www.stie-mce.ac.id, e-mail address: smunf@stie-mce.ac.id', centerX, y, { align: 'center' }); y += 4;
+
+  doc.setLineWidth(1);
+  doc.line(pageMargin, y, pageWidth - pageMargin, y); y += 10;
+
+  doc.setFontSize(12);
+  doc.setFont('times', 'bold');
+  doc.text('BERITA ACARA PENERIMAAN HASIL PUBLIKASI ILMIAH', centerX, y, { align: 'center' }); y += 8;
+
+  doc.setFont('times', 'normal');
+  doc.setFontSize(12);
+ doc.text(`No : ${data.spkp_number || '........../BAU.04/ ...../..........'}`, centerX, y, { align: 'center' }); y += 12;
+
+  doc.setFontSize(12);
+  doc.text(formatLongDate2(), pageMargin, y); y += 10;
+
+
+  doc.text('Nama Penulis            :   Dr. Hanif Mauludin, M.Si', indentX, y); y += 6;
+  doc.text('NIK/NIDN		:   202.710.307 / 0712067302', indentX, y); y += 6;
+  doc.text('Jabatan Akademik     :   Lektor Kepala', indentX, y); y += 6;
+  doc.text('Posisi sebagai            :   Penulis Kedua (Penulis I : Aria Srihadiningrat )', indentX, y); y += 6;
+  doc.text(`Judul	                  :  "${judul}", `, indentX, y); y += 6;
+  doc.text(`                                      ${data.publications[0].subject},`, indentX, y); y += 6;
+  doc.text(`                                      Volume ${data.publications[0].volume}, Nomor ${data.publications[0].issue}, Page ${data.publications[0].pages}, ISSN ${data.publications[0].issn},`, indentX, y); y += 6;
+  doc.text(`                                      ${data.publications[0].article_link},`, indentX, y); y += 6;
+  doc.text(`Nama PT/PIC/HP      :   `, indentX, y); y += 6;
+  doc.text(`Kriteria Jurnal            : ${data.publications[0].publication_type} ${data.publications[0].indexed_in} ${data.publications[0].journal_level}`, indentX, y); y += 10;
+  doc.text('Bersama ini dilampirkan Surat Bukti Penerbitan, dan kepada yang bersangkutan diberi insentif sesuai', pageMargin, y); y += 6;
+  doc.text(`Memo Intern Ketua STIE Malangkucecwara nomor: ${data.spkp_number} perihal Pencairan Dana`, pageMargin, y); y += 6;
+  doc.text(`Penelitian sebagai berikut:`, pageMargin, y); y += 50;
+
+autoTable(doc, {
+        startY: 170,
+        head: [['NO', 'KETERANGAN', 'URAIAN']],
+        body: [
+          ['1', 'Tidak Sinta', 'Rp 1.500.000,-'],
+          ['2', 'Jurnal Sinta 5-6', 'Rp 3.500.000,-'],
+          ['3', 'Jurnal Sinta 3-4', 'Rp 4.000.000,-'],
+          ['4', 'Jurnal Sinta 1-2', 'Rp 4.500.000,-'],
+          ['5', 'Jurnal Internasional Tidak Bereputasi', 'Rp 4.000.000,-'],
+          ['6', 'Jurnal Internasional Bereputasi', 'Rp 5.000.000,-']
+        ],
+        styles: {
+          font: 'times',
+          fontSize: 10,
+          cellPadding: 1,
+          textColor: 0,
+          lineWidth: 0.1,
+          lineColor: [0, 0, 0]
+        },
+        headStyles: {
+          fillColor: [255, 255, 255],
+          textColor: 0,
+          fontStyle: 'bold',
+          lineWidth: 0.1,
+          lineColor: [0, 0, 0]
+        },
+        bodyStyles: {
+          textColor: 0,
+          lineWidth: 0.1,
+          lineColor: [0, 0, 0]
+        },
+        tableLineWidth: 0.1,
+        tableLineColor: [0, 0, 0]
+      });
+
+  doc.setFont('times', 'normal');
+  doc.text(`Untuk artikel yang ditulis lebih dari satu orang, maka penulis pertama memperoleh 60% `, pageMargin, y); y += 6;
+  doc.text(`sisanya dibagi rata untuk penulis lainnya.`, pageMargin, y); y += 6;
+  // Hitung posisi awal daftar mahasiswa
+const label = `Nama Mahasiswa (${mahasiswa.length} Orang) :`;
+const labelWidth = doc.getTextWidth(label) + 2; // tambahin sedikit jarak
+
+// Baris pertama: label + mahasiswa pertama
+if (mahasiswa.length > 0) {
+  const first = mahasiswa[0];
+  doc.text(`${label} - ${first.nik}   ${first.name}`, pageMargin, y);
+  y += 6;
+
+  // Baris selanjutnya: kosongkan label, tapi mulai dari posisi setelah label
+  for (let i = 1; i < mahasiswa.length; i++) {
+    const m = mahasiswa[i];
+    doc.text(`- ${m.nik}   ${m.name}`, pageMargin + labelWidth, y);
+    y += 6;
+  }
+} else {
+  doc.text(`${label} -`, pageMargin, y);
+  y += 6;
+}
+
+  doc.text(`Demikian berita acara ini dibuat dan disepakati oleh kedua belah pihak.`, pageMargin, y); y += 10;
+
+  doc.text(' Menyetujui,	                             Mengetahui	                               Dosen yang bersangkutan,', pageMargin, y); y += 6;
+  doc.text(' Wakil Ketua II,	                       Kepala LPPM, ', pageMargin, y); y += 25;
+  doc.text(` Dra. Istutik,Ak,MM,CA	         Dra. Siti Munfaqiroh,M.Si	        ${ketua?.name || '-'}`, pageMargin, y); y += 6;
+  doc.text(` NIK: 202.710.153     	              NIK : 202.710.232	                    NIK : ${ketua?.nik || '-'}`, pageMargin, y); y += 6;
+  doc.addPage();
+  y = pageMargin;
+  await getImageBase64('https://i0.wp.com/web.stie-mce.ac.id/wp-content/uploads/2015/03/P3M-1.png?ssl=1')
+    .then((imgData) => {
+      doc.addImage(imgData, 'PNG', pageMargin, y - 10, 22, 22);
+    });
+
+  doc.setFontSize(11);
+  doc.setFont('times', 'bold');
+  doc.text('LEMBAGA PENELITIAN DAN PENGABDIAN MASYARAKAT', centerX, y, { align: 'center' }); y += 6;
+  doc.text('STIE MALANGKUCECWARA MALANG', centerX, y, { align: 'center' }); y += 6;
+
+  doc.setFont('times', 'normal');
+  doc.text('Jl. Terusan Candi Kalasan Malang Tlp.491813 PSW 116 Fax 495619', centerX, y, { align: 'center' }); y += 6;
+  doc.text('Web:http://www.stie-mce.ac.id, e-mail address: smunf@stie-mce.ac.id', centerX, y, { align: 'center' }); y += 4;
+  doc.line(pageMargin, y, pageWidth - pageMargin, y); y += 10;
+  const fundingAmount = Number(data.funding_amount);
+  const funding = fundingAmount.toLocaleString('id-ID');
+  doc.text(`Nomor                       : ${data.spkp_number || '........../BAU.04/ ...../..........'}`, pageMargin, y); y += 6;
+  doc.text('Sudah terima dari      : LPPM STIE Malangkucecwara Malang', pageMargin, y); y += 6;
+  doc.text(`Banyaknya uang        : Satu Juta Enam Ratus Ribu Rupiah ( II : 40% x ${funding} )`, pageMargin, y); y += 6;
+  doc.text(`Kriteria Jurnal           : ${data.publications[0].publication_type} ${data.publications[0].indexed_in} ${data.publications[0].journal_level}`, pageMargin, y); y += 6;
+  doc.text(`Judul	                  :  ${judul}`, pageMargin, y); y += 6;
+  const potongan40 = data.funding_amount * 0.4;
+  const formatRupiah = 'Rp ' + potongan40.toLocaleString('id-ID');
+  doc.text(`Jumlah	               :  ${formatRupiah}`, pageMargin, y); y += 10;
+  doc.text(`Menyetujui,	                             Mengetahui	                               Malang, ${formatDate(data.agreement_end_date)}`, pageMargin, y); y += 6;
+  doc.text('Wakil Ketua II,	                       Kepala LPPM,	                           Dosen yang bersangkutan,', pageMargin, y); y += 25;
+  doc.text(`Dra. Istutik,Ak,MM,CA	         Dra. Siti Munfaqiroh,M.Si	        ${ketua?.name || '-'}`, pageMargin, y); y += 6;
+  doc.text(`NIK: 202.710.153     	              NIK : 202.710.232	                    NIK : ${ketua?.nik || '-'}`, pageMargin, y); y += 20;
+  doc.line(-1, y, 500 - pageMargin, y); y += 20;
+
+  await getImageBase64('https://i0.wp.com/web.stie-mce.ac.id/wp-content/uploads/2015/03/P3M-1.png?ssl=1')
+    .then((imgData) => {
+      doc.addImage(imgData, 'PNG', pageMargin, y - 10, 22, 22);
+    });
+  doc.setFont('times', 'bold');
+  doc.text('LEMBAGA PENELITIAN DAN PENGABDIAN MASYARAKAT', centerX, y, { align: 'center' }); y += 6;
+  doc.text('STIE MALANGKUCECWARA MALANG', centerX, y, { align: 'center' }); y += 6;
+
+  doc.setFont('times', 'normal');
+  doc.text('Jl. Terusan Candi Kalasan Malang Tlp.491813 PSW 116 Fax 495619', centerX, y, { align: 'center' }); y += 6;
+  doc.text('Web:http://www.stie-mce.ac.id, e-mail address: smunf@stie-mce.ac.id', centerX, y, { align: 'center' }); y += 4;
+  doc.line(pageMargin, y, pageWidth - pageMargin, y); y += 10;
+
+  doc.text(`Nomor                       : ${data.spkp_number || '........../BAU.04/ ...../..........'}`, pageMargin, y); y += 6;
+  doc.text('Sudah terima dari      : LPPM STIE Malangkucecwara Malang', pageMargin, y); y += 6;
+  doc.text(`Banyaknya uang        : Satu Juta Enam Ratus Ribu Rupiah ( II : 40% x ${funding} )`, pageMargin, y); y += 6;
+  doc.text(`Kriteria Jurnal           : ${data.publications[0].publication_type} ${data.publications[0].indexed_in} ${data.publications[0].journal_level}`, pageMargin, y); y += 6;
+  doc.text(`Judul	                  :  ${judul}`, pageMargin, y); y += 6;
+  doc.text(`Jumlah	               :  ${formatRupiah}`, pageMargin, y); y += 10;
+  doc.text(`Menyetujui,	                             Mengetahui	                               Malang, ${formatDate(data.agreement_end_date)}`, pageMargin, y); y += 6;
+  doc.text('Wakil Ketua II,	                       Kepala LPPM,	                           Dosen yang bersangkutan,', pageMargin, y); y += 25;
+  doc.text(`Dra. Istutik,Ak,MM,CA	         Dra. Siti Munfaqiroh,M.Si	        ${ketua?.name || '-'}`, pageMargin, y); y += 6;
+  doc.text(`NIK: 202.710.153     	              NIK : 202.710.232	                    NIK : ${ketua?.nik || '-'}`, pageMargin, y); y += 6;
+  
+ }
+ else if (type === 'pernyataan-keasilan') {
       const pageWidth = doc.internal.pageSize.getWidth();
       doc.setFont('times', 'bold');
       y += 10;
